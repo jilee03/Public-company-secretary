@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의 공기업 취업 비서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F3EC;
+    --paper-deep:#EFEADD;
+    --navy:#1C2B4A;
+    --navy-light:#2E4372;
+    --steel:#666B72;
+    --seal:#B23A2E;
+    --seal-dark:#8C2C22;
+    --gold:#A67C3D;
+    --line:#D9D2BF;
+    --white:#FFFCF6;
+    --ok-bg:#E7EFE4;
+    --ok-fg:#3B6B3E;
+    --warn-bg:#F6E9D8;
+    --warn-fg:#8A5A1E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px);
+    background-size: 100% 42px;
+    color:var(--navy);
+    font-family:'Noto Sans KR', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--seal); color:var(--white); }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:36px 28px 80px; }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:3px solid var(--navy);
+    padding-bottom:18px; margin-bottom:28px;
+    flex-wrap:wrap; gap:16px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.18em;
+    color:var(--seal); text-transform:uppercase; margin:0 0 6px;
+  }
+  h1{
+    font-family:'Noto Serif KR', serif; font-weight:900;
+    font-size:clamp(28px,4vw,40px); margin:0; color:var(--navy);
+    letter-spacing:-0.01em;
+  }
+  .today{ font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--steel); }
+
+  .dday-box{
+    background:var(--navy); color:var(--white);
+    padding:14px 22px; text-align:center; min-width:150px;
+    position:relative;
+  }
+  .dday-box::after{
+    content:''; position:absolute; inset:4px;
+    border:1px solid rgba(255,255,255,.25); pointer-events:none;
+  }
+  .dday-box .label{ font-size:11px; letter-spacing:.12em; opacity:.75; font-family:'IBM Plex Mono',monospace;}
+  .dday-box .num{ font-family:'Noto Serif KR',serif; font-weight:900; font-size:30px; line-height:1.2;}
+  .dday-box .sub{ font-size:12px; opacity:.85; }
+
+  /* ---------- Section shells ---------- */
+  section.card{
+    background:var(--white);
+    border:1px solid var(--line);
+    box-shadow:4px 4px 0 var(--line);
+    padding:24px 26px; margin-bottom:26px;
+  }
+  .card h2{
+    font-family:'Noto Serif KR',serif; font-size:19px; margin:0 0 4px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .card h2 .idx{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--seal);
+    border:1px solid var(--seal); padding:1px 6px;
+  }
+  .card .desc{ font-size:13px; color:var(--steel); margin:0 0 18px; }
+
+  .grid-2{ display:grid; grid-template-columns: 1.35fr 1fr; gap:26px; align-items:start; }
+  @media (max-width:860px){ .grid-2{ grid-template-columns:1fr; } }
+
+  /* ---------- Application tracker ---------- */
+  .add-row{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+  .add-row input, .add-row select{
+    font-family:'Noto Sans KR',sans-serif; font-size:13px;
+    border:1px solid var(--line); background:var(--paper); padding:9px 10px;
+    color:var(--navy);
+  }
+  .add-row input[name="company"]{ flex:1.3; min-width:120px; }
+  .add-row input[name="position"]{ flex:1; min-width:110px; }
+  .add-row input[name="deadline"]{ width:150px; }
+  .add-row select{ width:130px; }
+  .btn{
+    font-family:'Noto Sans KR',sans-serif; font-weight:700; font-size:13px;
+    background:var(--navy); color:var(--white); border:none;
+    padding:9px 16px; cursor:pointer; transition:background .15s;
+  }
+  .btn:hover{ background:var(--navy-light); }
+  .btn.ghost{
+    background:transparent; color:var(--steel); border:1px solid var(--line);
+    font-weight:400; padding:7px 10px;
+  }
+  .btn.ghost:hover{ border-color:var(--seal); color:var(--seal); }
+
+  .app-list{ display:flex; flex-direction:column; gap:0; }
+  .app-item{
+    display:grid; grid-template-columns: 1fr 90px 130px 90px 30px;
+    align-items:center; gap:12px;
+    padding:13px 4px; border-bottom:1px dashed var(--line);
+    font-size:13px;
+  }
+  .app-item:first-child{ padding-top:0; }
+  .app-item .company{ font-weight:700; font-family:'Noto Serif KR',serif; font-size:15px; }
+  .app-item .position{ color:var(--steel); font-size:12px; display:block; font-weight:400; }
+  .stage-badge{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; text-align:center;
+    padding:4px 6px; border:1px solid currentColor;
+  }
+  .stage-서류접수{ color:var(--steel); }
+  .stage-필기예정, .stage-면접예정{ color:var(--warn-fg); background:var(--warn-bg); border-color:var(--warn-fg);}
+  .stage-최종합격{ color:var(--ok-fg); background:var(--ok-bg); border-color:var(--ok-fg);}
+  .stage-불합격{ color:var(--seal); background:#F5E6E3; border-color:var(--seal); }
+  .dline{ font-family:'IBM Plex Mono',monospace; font-size:12px; text-align:center; }
+  .dline.soon{ color:var(--seal); font-weight:700; }
+  .empty-msg{ color:var(--steel); font-size:13px; padding:20px 0; text-align:center; }
+
+  /* ---------- NCS checklist ---------- */
+  .progress-outer{
+    height:10px; background:var(--paper-deep); border:1px solid var(--line);
+    margin-bottom:16px; position:relative;
+  }
+  .progress-inner{ height:100%; background:var(--seal); transition:width .25s; }
+  .progress-label{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--steel); margin:-10px 0 18px; text-align:right; }
+  .ncs-item{
+    display:flex; align-items:center; gap:10px; padding:8px 0;
+    border-bottom:1px dashed var(--line); cursor:pointer; font-size:14px;
+    user-select:none;
+  }
+  .ncs-item:last-child{ border-bottom:none; }
+  .ncs-check{
+    width:20px; height:20px; border:1.5px solid var(--navy); flex:none;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:var(--white); font-weight:700;
+  }
+  .ncs-check.done{ background:var(--seal); border-color:var(--seal); }
+  .ncs-item.done span.label{ text-decoration:line-through; color:var(--steel); }
+
+  /* ---------- Prep guide checklist ---------- */
+  .prep-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:22px 28px; }
+  @media (max-width:760px){ .prep-grid{ grid-template-columns:1fr; } }
+  .prep-group{ border-top:2px solid var(--navy); padding-top:12px; }
+  .prep-group-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:8px;
+  }
+  .prep-group-head h3{
+    font-family:'Noto Serif KR',serif; font-size:15px; margin:0; color:var(--navy);
+  }
+  .prep-group-head .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--gold);
+    letter-spacing:.08em;
+  }
+  .prep-note{ font-size:12px; color:var(--steel); margin:0 0 10px; line-height:1.5; }
+  .prep-item{
+    display:flex; align-items:flex-start; gap:9px; padding:6px 0;
+    font-size:13px; cursor:pointer; user-select:none; position:relative;
+  }
+  .prep-check{
+    width:17px; height:17px; border:1.5px solid var(--navy); flex:none; margin-top:1px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; color:var(--white); font-weight:700;
+  }
+  .prep-check.done{ background:var(--gold); border-color:var(--gold); }
+  .prep-item.done span{ text-decoration:line-through; color:var(--steel); }
+
+  /* ---------- Job-based exam suggestion ---------- */
+  .job-suggest{
+    display:none; background:var(--paper-deep); border:1px dashed var(--gold);
+    padding:12px 14px; margin:-6px 0 18px; font-size:13px;
+  }
+  .job-suggest.show{ display:block; }
+  .job-suggest .head{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--gold);
+    letter-spacing:.08em; margin-bottom:6px;
+  }
+  .job-suggest .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .exam-chip{
+    font-size:12px; background:var(--white); border:1px solid var(--gold);
+    color:var(--seal-dark); padding:3px 9px;
+  }
+  .app-exams{
+    grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:5px;
+    margin:-6px 0 4px 0; padding-left:2px;
+  }
+  .app-exams .exam-chip{ font-size:11px; padding:2px 7px; }
+
+  .top-nav{ display:flex; gap:14px; margin-top:6px; }
+  .top-nav button{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--steel);
+    background:none; border:none; border-bottom:1px solid transparent; padding:0 0 2px;
+    cursor:pointer;
+  }
+  .top-nav button:hover{ color:var(--seal); border-color:var(--seal); }
+  .top-nav button.active{ color:var(--navy); border-color:var(--navy); font-weight:700; }
+
+  /* ---------- News view ---------- */
+  .snapshot-tag{
+    background:var(--navy); color:var(--white); font-family:'IBM Plex Mono',monospace;
+    font-size:12px; padding:10px 16px; display:inline-block; margin-bottom:24px;
+  }
+  .timeline{ display:flex; flex-direction:column; }
+  .tl-row{
+    display:grid; grid-template-columns:70px 1fr; gap:16px;
+    padding:14px 0; border-bottom:1px dashed var(--line);
+  }
+  .tl-row:last-child{ border-bottom:none; }
+  .tl-month{ font-family:'Noto Serif KR',serif; font-weight:900; font-size:20px; color:var(--seal); }
+  .tl-body .org{ font-weight:700; font-size:14.5px; }
+  .tl-body .meta{ font-size:12.5px; color:var(--steel); margin-top:3px; line-height:1.6; }
+  .link-list{ display:flex; flex-direction:column; gap:0; }
+  .link-item{
+    display:block; padding:14px 4px; border-bottom:1px dashed var(--line);
+    text-decoration:none; color:inherit;
+  }
+  .link-item:last-child{ border-bottom:none; }
+  .link-item .title{ font-family:'Noto Serif KR',serif; font-weight:700; font-size:15px; color:var(--navy); }
+  .link-item:hover .title{ color:var(--seal); }
+  .link-item .site{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--gold); margin-top:3px; }
+  .link-item .desc-line{ font-size:12.5px; color:var(--steel); margin-top:4px; line-height:1.5; }
+  .note-box{
+    background:var(--paper-deep); border-left:3px solid var(--gold);
+    padding:14px 16px; font-size:12.5px; color:var(--steel); line-height:1.6;
+  }
+
+  /* ---------- Notes ---------- */
+  textarea{
+    width:100%; min-height:120px; resize:vertical;
+    font-family:'Noto Sans KR',sans-serif; font-size:13.5px; line-height:1.6;
+    border:1px solid var(--line); background:var(--paper); padding:12px;
+    color:var(--navy);
+  }
+  .save-hint{ font-size:11px; color:var(--steel); margin-top:8px; font-family:'IBM Plex Mono',monospace; }
+
+  /* ---------- Seal signature (approval stamp) ---------- */
+  .seal-stamp{
+    position:absolute; width:64px; height:64px; pointer-events:none;
+    opacity:0; transform:rotate(-18deg) scale(1.3);
+    transition:opacity .35s ease, transform .35s ease;
+  }
+  .ncs-item.done .seal-stamp{ opacity:.9; transform:rotate(-18deg) scale(1); }
+  .ncs-item{ position:relative; }
+  .seal-stamp svg{ width:100%; height:100%; }
+
+  footer{ text-align:center; color:var(--steel); font-size:12px; margin-top:10px; font-family:'IBM Plex Mono',monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="eyebrow">Public Enterprise Career Desk</p>
+      <h1>나의 공기업 취업 비서</h1>
+      <p class="today" id="todayLabel"></p>
+      <nav class="top-nav">
+        <button type="button" class="active" data-view="home">비서 홈</button>
+        <button type="button" data-view="news">채용 뉴스</button>
+      </nav>
+    </div>
+    <div class="dday-box">
+      <div class="label">다음 마감</div>
+      <div class="num" id="ddayNum">D-–</div>
+      <div class="sub" id="ddayName">등록된 일정 없음</div>
+    </div>
+  </header>
+
+  <div id="view-home">
+  <div class="grid-2">
+    <section class="card">
+      <h2><span class="idx">01</span> 지원 현황</h2>
+      <p class="desc">기업명, 직무, 전형 단계와 마감일을 기록해두면 D-day가 자동 계산됩니다.</p>
+
+      <div class="add-row">
+        <input type="text" name="company" placeholder="기업명 (예: 한국전력공사)">
+        <input type="text" name="position" placeholder="직무 (예: 사무행정)">
+        <select name="stage">
+          <option>서류접수</option>
+          <option>필기예정</option>
+          <option>면접예정</option>
+          <option>최종합격</option>
+          <option>불합격</option>
+        </select>
+        <input type="date" name="deadline">
+        <button class="btn" id="addAppBtn">추가</button>
+      </div>
+
+      <div class="job-suggest" id="jobSuggest">
+        <div class="head">직무 기반 추천 시험/자격증</div>
+        <div class="chips" id="jobSuggestChips"></div>
+      </div>
+
+      <div class="app-list" id="appList">
+        <p class="empty-msg">아직 등록된 지원 현황이 없어요. 위에서 첫 항목을 추가해보세요.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="idx">02</span> NCS 영역 점검</h2>
+      <p class="desc">공기업 필기시험의 기본, 직업기초능력 10개 영역 학습 현황입니다.</p>
+      <div class="progress-outer"><div class="progress-inner" id="ncsBar" style="width:0%"></div></div>
+      <div class="progress-label" id="ncsPct">0 / 10 완료</div>
+      <div id="ncsList"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2><span class="idx">03</span> 전형별 준비 항목</h2>
+    <p class="desc">공기업 채용은 보통 서류 → 필기 → 인성/인적성 → 면접 순서로 진행돼요. 단계별로 놓치기 쉬운 준비물을 정리했어요. 항목을 클릭하면 완료 표시가 됩니다.</p>
+    <div class="prep-grid" id="prepGrid"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="idx">04</span> 메모 &amp; 자기소개서 초안</h2>
+    <p class="desc">지원동기, 자소서 문항 답변, 면접 예상 질문 등을 자유롭게 적어두세요.</p>
+    <textarea id="notes" placeholder="예) 한국수자원공사 자소서 - 지원동기 초안&#10;..."></textarea>
+    <p class="save-hint" id="saveHint">자동 저장됨</p>
+  </section>
+  </div>
+
+  <div id="view-news" style="display:none">
+    <span class="snapshot-tag" id="snapshotTag">스냅샷 기준일: -</span>
+
+    <section class="card">
+      <h2><span class="idx">05</span> 2026년 하반기 주요 채용 일정</h2>
+      <p class="desc">기획재정부 발표 공공기관 채용계획 및 최근 채용공고를 바탕으로 정리한 하반기 일정 흐름이에요. 기관별 실제 공고 시점은 변동될 수 있으니 참고용으로만 봐주세요.</p>
+      <div class="timeline">
+        <div class="tl-row">
+          <div class="tl-month">6월</div>
+          <div class="tl-body">
+            <div class="org">한국지역난방공사 – 2026년 신입직원 채용</div>
+            <div class="meta">직군: 사무 / 기술 · 전형: 서류 → 필기 → 면접 · 우대가점: 외국어 최대 10점, 자격 최대 40점</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-month">7월</div>
+          <div class="tl-body">
+            <div class="org">국민체육진흥공단 – 채용형 청년인턴(정규직 전환형)</div>
+            <div class="meta">7·8급 사무·기술·IT 직군 · 전형: NCS + AI역량검사 · 정규직 전환형 트랙</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-month">8월</div>
+          <div class="tl-body">
+            <div class="org">서울시 공공기관 통합채용 – 18개 기관, 총 100명</div>
+            <div class="meta">서울의료원·서울연구원·세종문화회관 등 · 전형: NCS 140 + 전공 300 + 일반상식 20</div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-month">9월</div>
+          <div class="tl-body">
+            <div class="org">인천국제공항공사 – 2026년 직원 채용, 총 134명</div>
+            <div class="meta">방재직 13명, 일반직 31명, 체험형 인턴 90명 · 전형: NCS·블라인드 기반, 서류 → 필기 → 면접</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="idx">06</span> 실시간 확인용 채용정보 사이트</h2>
+      <p class="desc">이 페이지는 스냅샷이라 시간이 지나면 정보가 바뀔 수 있어요. 최신 공고는 아래 사이트에서 직접 확인하는 걸 추천해요.</p>
+      <div class="link-list">
+        <a class="link-item" href="https://job.incruit.com/entry/publicschedule/publicorgsched.asp" target="_blank" rel="noopener">
+          <div class="title">인크루트 – 공공기관 채용일정</div>
+          <div class="site">job.incruit.com</div>
+          <div class="desc-line">기획재정부 발표 채용계획 디렉토리북을 바탕으로 만든 월별 공공기관 채용 일정표예요.</div>
+        </a>
+        <a class="link-item" href="https://www.jobkorea.co.kr/starter/recruitment_schedule" target="_blank" rel="noopener">
+          <div class="title">잡코리아 – 공기업 채용 일정표</div>
+          <div class="site">jobkorea.co.kr</div>
+          <div class="desc-line">기관별 채용 인원·일정·전형 정보를 분야별(에너지, 금융, SOC 등)로 비교해볼 수 있어요.</div>
+        </a>
+        <a class="link-item" href="https://m.saramin.co.kr/job-industry/ids-list?ind_key=100102" target="_blank" rel="noopener">
+          <div class="title">사람인 – 공사·공기업 채용정보</div>
+          <div class="site">saramin.co.kr</div>
+          <div class="desc-line">산업별로 정리된 공사·공기업 채용공고 목록이에요.</div>
+        </a>
+        <a class="link-item" href="https://kr.indeed.com/q-%EA%B3%B5%EA%B8%B0%EC%97%85-%EC%B1%84%EC%9A%A9%EA%B3%B5%EA%B3%A0.html" target="_blank" rel="noopener">
+          <div class="title">Indeed – 공기업 채용공고 검색</div>
+          <div class="site">kr.indeed.com</div>
+          <div class="desc-line">기관별 상세 채용공고와 우대사항(자격증, 어학 등)을 확인하기 좋아요.</div>
+        </a>
+        <a class="link-item" href="https://www.publicjob.kr/" target="_blank" rel="noopener">
+          <div class="title">공공기관 채용정보박람회</div>
+          <div class="site">publicjob.kr</div>
+          <div class="desc-line">공공기관 채용 박람회 및 설명회 일정을 확인할 수 있는 공식 페이지예요.</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="idx">07</span> 참고 안내</h2>
+      <div class="note-box">
+        이 코너의 채용 일정은 정적 콘텐츠라 자동으로 업데이트되지 않아요. 최신 채용 뉴스가 필요할 때는 "요즘 공기업 채용 뉴스 알려줘"처럼 요청하면 그 시점 기준으로 다시 정리해줄 수 있어요. 실제 지원 전에는 반드시 위 링크의 원문 공고를 확인하세요.
+      </div>
+    </section>
+  </div>
+
+  <footer>이 페이지의 기록은 이 브라우저 계정에만 저장됩니다.</footer>
+</div>
+
+<script>
+(function(){
+  const NCS_AREAS = [
+    "의사소통능력","수리능력","문제해결능력","자기개발능력","자원관리능력",
+    "대인관계능력","정보능력","기술능력","조직이해능력","직업윤리"
+  ];
+  const STAGE_ORDER = ["서류접수","필기예정","면접예정","최종합격","불합격"];
+
+  const JOB_EXAM_MAP = [
+    { keywords:["사무","행정","경영","일반","사무직"], label:"사무행정",
+      exams:["한국사능력검정시험","컴퓨터활용능력","토익/토스","NCS 전영역 집중"] },
+    { keywords:["전산","it","ict","개발","소프트웨어","정보통신"], label:"전산/ICT",
+      exams:["정보처리기사","SQLD","리눅스마스터","네트워크관리사"] },
+    { keywords:["전기"], label:"전기",
+      exams:["전기기사","전기산업기사","전기공사기사"] },
+    { keywords:["기계"], label:"기계",
+      exams:["일반기계기사","기계설계산업기사","에너지관리기사"] },
+    { keywords:["토목"], label:"토목",
+      exams:["토목기사","토목산업기사","측량및지형공간정보기사"] },
+    { keywords:["건축"], label:"건축",
+      exams:["건축기사","건축산업기사","건축설비기사"] },
+    { keywords:["환경"], label:"환경",
+      exams:["대기환경기사","수질환경기사","폐기물처리기사"] },
+    { keywords:["안전","소방"], label:"안전/소방",
+      exams:["산업안전기사","소방설비기사","위험물산업기사"] },
+    { keywords:["회계","재무","세무"], label:"회계/재무",
+      exams:["전산회계","재경관리사","FAT/TAT","세무회계자격"] },
+    { keywords:["법무","법률"], label:"법무",
+      exams:["공인노무사(해당시)","민법·행정법 기본서 정리","법률 관련 자격 우대사항 확인"] },
+    { keywords:["화학","화공"], label:"화학/화공",
+      exams:["화공기사","위험물산업기사","가스기사"] },
+    { keywords:["통계","데이터","데이터분석"], label:"통계/데이터",
+      exams:["ADsP","SQLD","사회조사분석사"] }
+  ];
+
+  function matchJob(positionText){
+    if(!positionText) return null;
+    const lower = positionText.toLowerCase();
+    return JOB_EXAM_MAP.find(cat => cat.keywords.some(k => lower.includes(k.toLowerCase()))) || null;
+  }
+
+  const PREP_CATEGORIES = [
+    { name:"서류전형", tag:"자소서/이력서", note:"직무기술서 기반으로 자소서 문항을 미리 정리해두면 여러 기업에 재활용하기 쉬워요.",
+      items:["채용공고 직무기술서(JD) 분석","자기소개서 문항별 초안 작성","최신 이력서/경력기술서 업데이트","자격증·어학성적 스캔본 정리"] },
+    { name:"필기전형 – NCS", tag:"직업기초능력", note:"영역별 학습은 왼쪽 02번 카드에서 따로 체크할 수 있어요.",
+      items:["기출문제 최소 3개년 풀이","오답노트 정리","모의고사 시간재기 연습"] },
+    { name:"필기전형 – 전공/직무", tag:"전공지식", note:"지원 직렬(사무/기술/전산 등)에 따라 시험 과목이 다르니 공고를 꼭 확인하세요.",
+      items:["지원 직렬 전공과목 목록 확인","전공 기출문제 풀이","관련 법령/이론 요약노트 작성"] },
+    { name:"인성 · 인적성검사", tag:"가치관/윤리", note:"공기업은 공공기관 특유의 윤리·책임감 관련 문항 비중이 높은 편이에요.",
+      items:["인성검사 모의 응시","공기업 윤리·태도 관련 이슈 정리","지원 기관 핵심가치 숙지"] },
+    { name:"가산 자격증 · 어학", tag:"가산점", note:"기관별 가산점 자격증이 달라서 채용공고의 우대사항을 꼭 확인해야 해요.",
+      items:["토익/오픽 등 어학성적 준비","한국사능력검정시험 응시","컴퓨터활용능력 등 우대 자격증 확인"] },
+    { name:"면접전형", tag:"PT/토론/경험", note:"공기업은 PT면접, 토론면접, 경험(BEI)면접을 함께 보는 경우가 많아요.",
+      items:["지원 기관 사업/이슈 분석","PT면접 주제 연습","토론면접 논리 구성 연습","경험(상황)면접 답변 스크립트 정리","예상 질문 리스트 작성 및 모의면접"] }
+  ];
+
+  const todayLabelEl = document.getElementById('todayLabel');
+  const ddayNumEl = document.getElementById('ddayNum');
+  const ddayNameEl = document.getElementById('ddayName');
+  const appListEl = document.getElementById('appList');
+  const ncsListEl = document.getElementById('ncsList');
+  const ncsBarEl = document.getElementById('ncsBar');
+  const ncsPctEl = document.getElementById('ncsPct');
+  const prepGridEl = document.getElementById('prepGrid');
+  const notesEl = document.getElementById('notes');
+  const saveHintEl = document.getElementById('saveHint');
+
+  const today = new Date();
+  todayLabelEl.textContent = today.toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
+
+  let applications = [];
+  let ncsDone = {};
+  let prepDone = {};
+
+  const sealSVG = `
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="44" fill="none" stroke="#B23A2E" stroke-width="4"/>
+      <circle cx="50" cy="50" r="35" fill="none" stroke="#B23A2E" stroke-width="1.5"/>
+      <text x="50" y="46" text-anchor="middle" font-family="Noto Serif KR, serif" font-weight="900" font-size="16" fill="#B23A2E">완료</text>
+      <text x="50" y="64" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="#B23A2E">NCS CHECK</text>
+    </svg>`;
+
+  function daysUntil(dateStr){
+    const target = new Date(dateStr + 'T00:00:00');
+    const diff = Math.ceil((target - new Date(today.toDateString())) / 86400000);
+    return diff;
+  }
+
+  function renderDday(){
+    const upcoming = applications
+      .filter(a => a.deadline && a.stage !== '최종합격' && a.stage !== '불합격')
+      .map(a => ({...a, diff: daysUntil(a.deadline)}))
+      .filter(a => a.diff >= 0)
+      .sort((a,b) => a.diff - b.diff);
+
+    if(upcoming.length === 0){
+      ddayNumEl.textContent = 'D-–';
+      ddayNameEl.textContent = '등록된 일정 없음';
+      return;
+    }
+    const next = upcoming[0];
+    ddayNumEl.textContent = next.diff === 0 ? 'D-DAY' : ('D-' + next.diff);
+    ddayNameEl.textContent = next.company + ' · ' + next.stage;
+  }
+
+  function renderApps(){
+    if(applications.length === 0){
+      appListEl.innerHTML = '<p class="empty-msg">아직 등록된 지원 현황이 없어요. 위에서 첫 항목을 추가해보세요.</p>';
+      renderDday();
+      return;
+    }
+    appListEl.innerHTML = applications.map((a, i) => {
+      const diff = a.deadline ? daysUntil(a.deadline) : null;
+      const soon = diff !== null && diff >= 0 && diff <= 7;
+      const dlineText = a.deadline ? (diff < 0 ? '마감' : (diff === 0 ? 'D-DAY' : 'D-' + diff)) : '-';
+      const jobMatch = matchJob(a.position);
+      const examsHtml = jobMatch
+        ? `<div class="app-exams">${jobMatch.exams.map(e => `<span class="exam-chip">${escapeHtml(e)}</span>`).join('')}</div>`
+        : '';
+      return `
+        <div class="app-item">
+          <div><span class="company">${escapeHtml(a.company)}</span><span class="position">${escapeHtml(a.position || '')}</span></div>
+          <div class="stage-badge stage-${a.stage}">${a.stage}</div>
+          <div class="dline ${soon ? 'soon' : ''}">${a.deadline ? a.deadline : '마감일 미정'}</div>
+          <div class="dline ${soon ? 'soon' : ''}">${dlineText}</div>
+          <button class="btn ghost" data-idx="${i}" title="삭제">✕</button>
+        </div>
+        ${examsHtml}`;
+    }).join('');
+
+    appListEl.querySelectorAll('button[data-idx]').forEach(btn=>{
+      btn.addEventListener('click', () => {
+        applications.splice(Number(btn.dataset.idx), 1);
+        saveApplications();
+        renderApps();
+      });
+    });
+    renderDday();
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+
+  function renderNcs(){
+    ncsListEl.innerHTML = NCS_AREAS.map(area => {
+      const done = !!ncsDone[area];
+      return `
+        <div class="ncs-item ${done ? 'done' : ''}" data-area="${area}">
+          <div class="ncs-check ${done ? 'done' : ''}">${done ? '✓' : ''}</div>
+          <span class="label">${area}</span>
+          <div class="seal-stamp">${sealSVG}</div>
+        </div>`;
+    }).join('');
+
+    ncsListEl.querySelectorAll('.ncs-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const area = item.dataset.area;
+        ncsDone[area] = !ncsDone[area];
+        saveNcs();
+        renderNcs();
+      });
+    });
+
+    const doneCount = Object.values(ncsDone).filter(Boolean).length;
+    ncsBarEl.style.width = (doneCount / NCS_AREAS.length * 100) + '%';
+    ncsPctEl.textContent = doneCount + ' / ' + NCS_AREAS.length + ' 완료';
+  }
+
+  function renderPrep(){
+    prepGridEl.innerHTML = PREP_CATEGORIES.map(cat => {
+      const itemsHtml = cat.items.map(item => {
+        const key = cat.name + '::' + item;
+        const done = !!prepDone[key];
+        return `
+          <div class="prep-item ${done ? 'done' : ''}" data-key="${escapeHtml(key)}">
+            <div class="prep-check ${done ? 'done' : ''}">${done ? '✓' : ''}</div>
+            <span>${escapeHtml(item)}</span>
+          </div>`;
+      }).join('');
+      return `
+        <div class="prep-group">
+          <div class="prep-group-head">
+            <h3>${escapeHtml(cat.name)}</h3>
+            <span class="tag">${escapeHtml(cat.tag)}</span>
+          </div>
+          <p class="prep-note">${escapeHtml(cat.note)}</p>
+          ${itemsHtml}
+        </div>`;
+    }).join('');
+
+    prepGridEl.querySelectorAll('.prep-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const key = item.dataset.key;
+        prepDone[key] = !prepDone[key];
+        savePrep();
+        renderPrep();
+      });
+    });
+  }
+
+  // ---------- Storage ----------
+  async function loadAll(){
+    try{
+      const appRes = await window.storage.get('applications');
+      applications = appRes ? JSON.parse(appRes.value) : [];
+    }catch(e){ applications = []; }
+
+    try{
+      const ncsRes = await window.storage.get('ncs-progress');
+      ncsDone = ncsRes ? JSON.parse(ncsRes.value) : {};
+    }catch(e){ ncsDone = {}; }
+
+    try{
+      const prepRes = await window.storage.get('prep-progress');
+      prepDone = prepRes ? JSON.parse(prepRes.value) : {};
+    }catch(e){ prepDone = {}; }
+
+    try{
+      const notesRes = await window.storage.get('notes');
+      notesEl.value = notesRes ? notesRes.value : '';
+    }catch(e){ notesEl.value = ''; }
+
+    renderApps();
+    renderNcs();
+    renderPrep();
+  }
+
+  async function saveApplications(){
+    try{ await window.storage.set('applications', JSON.stringify(applications), false); }
+    catch(e){ console.error('저장 실패', e); }
+  }
+  async function saveNcs(){
+    try{ await window.storage.set('ncs-progress', JSON.stringify(ncsDone), false); }
+    catch(e){ console.error('저장 실패', e); }
+  }
+  async function savePrep(){
+    try{ await window.storage.set('prep-progress', JSON.stringify(prepDone), false); }
+    catch(e){ console.error('저장 실패', e); }
+  }
+
+  let notesTimer = null;
+  notesEl.addEventListener('input', () => {
+    saveHintEl.textContent = '저장 중...';
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(async () => {
+      try{
+        await window.storage.set('notes', notesEl.value, false);
+        saveHintEl.textContent = '자동 저장됨';
+      }catch(e){
+        saveHintEl.textContent = '저장 실패 (다시 시도해주세요)';
+      }
+    }, 600);
+  });
+
+  const jobSuggestEl = document.getElementById('jobSuggest');
+  const jobSuggestChipsEl = document.getElementById('jobSuggestChips');
+  const positionInput = document.querySelector('.add-row input[name="position"]');
+  positionInput.addEventListener('input', () => {
+    const match = matchJob(positionInput.value.trim());
+    if(match){
+      jobSuggestChipsEl.innerHTML = match.exams.map(e => `<span class="exam-chip">${escapeHtml(e)}</span>`).join('');
+      jobSuggestEl.classList.add('show');
+    } else {
+      jobSuggestEl.classList.remove('show');
+    }
+  });
+
+  document.getElementById('addAppBtn').addEventListener('click', () => {
+    const row = document.querySelector('.add-row');
+    const company = row.querySelector('[name="company"]').value.trim();
+    const position = row.querySelector('[name="position"]').value.trim();
+    const stage = row.querySelector('[name="stage"]').value;
+    const deadline = row.querySelector('[name="deadline"]').value;
+
+    if(!company){
+      row.querySelector('[name="company"]').focus();
+      return;
+    }
+    applications.push({ company, position, stage, deadline });
+    row.querySelector('[name="company"]').value = '';
+    row.querySelector('[name="position"]').value = '';
+    row.querySelector('[name="deadline"]').value = '';
+    jobSuggestEl.classList.remove('show');
+    saveApplications();
+    renderApps();
+  });
+
+  document.querySelectorAll('.top-nav button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.top-nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const view = btn.dataset.view;
+      document.getElementById('view-home').style.display = view === 'home' ? '' : 'none';
+      document.getElementById('view-news').style.display = view === 'news' ? '' : 'none';
+    });
+  });
+
+  const snapshotTagEl = document.getElementById('snapshotTag');
+  if(snapshotTagEl){
+    snapshotTagEl.textContent = '스냅샷 기준일: ' + today.toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric' });
+  }
+
+  loadAll();
+})();
+</script>
+</body>
+</html>
